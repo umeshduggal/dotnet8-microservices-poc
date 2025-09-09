@@ -1,0 +1,2 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Run: dotnet new sln -n ShopLite && dotnet sln add **/*.csproj

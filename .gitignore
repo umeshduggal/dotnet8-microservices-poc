@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+**/Properties/launchSettings.json
+ui/shoplite-ui/.angular/*
+ui/shoplite-ui/node_modules/
+ui/shoplite-ui/dist/        
+ui/shoplite-ui/out-tsc/

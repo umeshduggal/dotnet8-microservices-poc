@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["5672:5672", "15672:15672"]
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: pgpw
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Strong!Passw0rd"
+    ports: ["14333:1433"]
+  jaeger:
+    image: jaegertracing/all-in-one:1.56
+    ports: ["16686:16686", "4317:4317"]
+  seq:
+    image: datalust/seq:2024
+    environment:
+      ACCEPT_EULA: "Y"
+    ports: ["5341:5341", "8081:80"]

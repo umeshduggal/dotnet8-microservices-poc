@@ -1,0 +1,61 @@
+version: "3.9"
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: src/gateway/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Jwt__Key=9b5e8b6a54f0429eb3e1d8f4a1d7c2b6_9b5e8b6a54f0429eb3e1d8f4a1d7c2b6
+      - Upstream__Catalog=http://catalog.api:8080/
+      - Upstream__Orders=http://orders.api:8080/
+      - Upstream__Identity=http://identity.api:8080/
+    ports: ["5100:8080"]
+    depends_on: [catalog.api, orders.api, identity.api]
+
+  catalog.api:
+    build:
+      context: .
+      dockerfile: src/services/catalog.api/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__pg=Host=postgres;Username=postgres;Password=pgpw;Database=catalog
+      - Rabbit__Host=rabbitmq
+      - Rabbit__User=guest
+      - Rabbit__Pass=guest
+    ports: ["5001:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+  orders.api:
+    build:
+      context: .
+      dockerfile: src/services/orders.api/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__mssql=Server=sqlserver,1433;User Id=sa;Password=Strong!Passw0rd;TrustServerCertificate=True;Database=orders
+      - Rabbit__Host=rabbitmq
+      - Rabbit__User=guest
+      - Rabbit__Pass=guest
+    ports: ["5002:8080"]
+    depends_on: 
+      sqlserver:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+
+  identity.api:
+    build:
+      context: .
+      dockerfile: src/services/identity.api/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__pg=Host=postgres;Username=postgres;Password=pgpw;Database=identity
+      - Jwt__Key=9b5e8b6a54f0429eb3e1d8f4a1d7c2b6_9b5e8b6a54f0429eb3e1d8f4a1d7c2b6
+    ports: ["5003:8080"]
+    depends_on: 
+      postgres:
+        condition: service_healthy
+    
